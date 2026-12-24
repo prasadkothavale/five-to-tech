@@ -67,10 +67,11 @@ and component in `src/widgets/registry.ts`, then list that ID in a topic's
 `widgets` frontmatter array. Unknown IDs fail the build instead of silently
 disappearing.
 
-Keep widget browser code local to the component and lightweight. The included
-`example` widget demonstrates a small client-side interaction without adding a
-UI framework. A future SHA-256 nonce activity can follow this pattern and run
-entirely in the browser.
+Keep widget browser code local to the component and lightweight. The `example`
+widget demonstrates a small client-side interaction without adding a UI
+framework. The `chess-move-check` widget checks rook, bishop, and knight move
+shapes on an empty board; it is not a full chess legality checker. A future
+SHA-256 nonce activity can follow this pattern and run entirely in the browser.
 
 ## Research and AI-assisted contributions
 

@@ -1,35 +1,268 @@
 ---
-title: Why AI agents can solve complex problems but blunder at chess
-summary: An outline exploring why an AI agent can handle complex tasks and still make a surprising chess mistake.
+title: Why AI Solves Complex Problems—Yet Still Blunders at Chess
+summary: A layered look at language models, chess engines, reported chess benchmarks, and the difference between plausible text and rule-checked moves.
 age5Theme: landscape
 levels:
   age-5: true
   general: true
   technical: true
 widgets:
-  - example
+  - chess-move-check
 ---
 
 <section data-depth="age-5">
 
-## For a five-year-old
+## Calculator Cat and Parrot Pup
 
-TODO: Explain the idea with a simple, age-appropriate story. Add verified facts and sources before publishing.
+Calculator Cat looks at the chessboard and checks the rules before moving. If a knight is in the way, Cat stops and says, “A queen cannot jump over a knight.”
+
+Parrot Pup has heard lots of chess stories and is good at repeating chess-sounding words. Pup might say, “Queen takes pawn!” without checking where the pieces are. The move can sound right but still be wrong for this board.
+
+The parrot is good at talking; the cat is careful about the rules. A helpful team can let one suggest or explain a move while another checks the real board.
 
 </section>
 
 <section data-depth="general">
 
-## For a general reader
+## Sounding right is different from tracking the board
 
-TODO: Outline the everyday explanation. Verify every factual claim and cite trustworthy sources.
+A language model is built to continue text in a way that fits its context. Because it has learned patterns in chess writing, it may produce familiar-looking moves or explain chess ideas fluently. That is different from checking a live board after every move.
+
+But a move that looks plausible in notation is not automatically legal in the current position. To check a move, a system needs the actual board state and the rules that apply to it. If a language model is not connected to a reliable state tracker and move checker, its suggested sequence can drift away from the board.
+
+A dedicated chess engine takes a different approach: it represents a position, generates moves allowed by the rules, and evaluates possible continuations. The supplied draft compares this to a GPS with a map versus a phone keyboard suggesting the next word. The analogy is imperfect, but it captures one key distinction: one system can check routes against a map, while the other predicts plausible text.
+
+Language models and chess engines are not interchangeable, and performance depends on the model and tools being used. A useful combination is to let a model explain or suggest, while a rule-aware component validates.
 
 </section>
 
 <section data-depth="technical">
 
-## For a technical reader
+## Technical briefing: language generation, search, and chess
 
-TODO: Outline the technical explanation. Add checked details, assumptions, and primary sources.
+<aside class="source-draft-note">
+  <strong>Verification status:</strong> The detailed anecdotes, dates, benchmark scores, ratings, and implementation figures below are carried from the supplied draft. They have not been independently checked here. Treat them as draft claims; verify the original studies, positions, model versions, test conditions, and rating pools before publishing them as facts.
+</aside>
+
+### The central contrast
+
+The supplied article opens with a paradox: a language model may help debug code, summarize complex documents, or explain chess ideas, yet still produce an illegal move in a game. It even claims that an Atari 2600 beat ChatGPT at chess. The draft's intended point is about architecture, not that every language model or chess setup behaves the same way.
+
+A language model produces text that fits a context. A chess engine works with a position, legal move rules, and a process for comparing continuations. A move can sound like chess notation without being legal for the actual board.
+
+### Headline figures reported in the supplied draft
+
+| Draft figure | What the source says it represents |
+| --- | --- |
+| Stockfish 18: **3,759 Elo**, **0% illegal moves** | The source describes this as engine strength and says its move generator prevents illegal moves. It compares the score with Magnus Carlsen at about 2,880 Elo and describes Stockfish as roughly 50,000 lines of open-source C++. |
+| **0 of 13** models beat Maia-1100 over **800+ games** | A result attributed to a 2025 ChessArena study of general-purpose language models. |
+| **10^120** | The source calls this the number of possible chess games and compares it with **10^80** atoms in the observable universe. Verify whether this is intended as a game-tree complexity estimate, not a count of distinct board positions. |
+| **60 million evaluations per second** | The source attributes this to CPU evaluation using int8 NNUE. The hardware and measurement conditions are not specified in the HTML. |
+
+### Field anecdotes and illegal-move examples
+
+The source describes a GothamChess video series involving ChatGPT, Gemini, Claude, and Grok. It says viewers saw pieces left hanging and rules apparently invented during play. One reported Grok-versus-Copilot game allegedly involved a rook appearing on the board; Copilot first objected, then accepted the move, and the source says a sideways bishop attack was also missed.
+
+It also says Google DeepMind and Kaggle launched Kaggle Game Arena in August 2025 with chess games that disallowed external tools and legal-move lists. According to the draft, the organizers allowed three illegal-move retries and forfeited the game on the fourth. It separately reports the ChessArena result in the headline figures above. These events and rule descriptions need primary-source links and version/date checks.
+
+The draft's interactive “Hallucinated Move Inspector” contains five named cases. The following descriptions preserve what that draft alleges; the board positions and moves have not been independently reconstructed.
+
+| Case named in the draft | Alleged move or failure | Draft attribution |
+| --- | --- | --- |
+| **ChatGPT: `7...Qxa5` Knight Jump** | The source says Black's queen tried to capture on a5 through a white knight on b6 or c6, despite the model previously stating that a queen cannot jump over a knight. | Gary Marcus / Jonty Westphal, May 2025 |
+| **Grok vs. Copilot: “THE ROOK” Summon** | It says Grok moved a rook to e5 from an empty a3 square; Copilot allegedly objected and then accepted the move. The draft also claims the models missed a bishop moving sideways. | GothamChess YouTube series |
+| **Gemini & ChatGPT: Queen Teleport (`Bxe6!`)** | The source says ChatGPT called `14. Bxe6!` check even though a pawn could capture the bishop, then both models suggested a queen route through a white knight. | Nico Westerdale test position, 2026 |
+| **OpenAI o3: pinned pawn `exd7+`** | It says a pawn capture would expose its own king to a queen along the e-file, despite extended reasoning. | Mathieu Acher test, reasoning model |
+| **Endgame collapse: illegal castling (`O-O`)** | The source describes a move-38 castle after the king had previously moved, which would remove castling rights even if the king returned to its starting square. | Kaggle Game Arena pattern, move 38+ |
+
+#### Raw position arrays from the source inspector
+
+The original interactive inspector stores these coordinates as zero-based `[file, row]` pairs, with row zero at the top. Piece codes use `w`/`b` for side and `K`, `Q`, `R`, `B`, `N`, or `P` for piece. These arrays are preserved as supplied; no move legality or board setup has been checked.
+
+```json
+[
+  {
+    "case": "chatgpt-qxa5",
+    "from": [3, 0],
+    "to": [0, 3],
+    "blocker": [1, 2],
+    "pieces": [["bK", 4, 0], ["bQ", 3, 0], ["bP", 4, 3], ["wQ", 0, 3], ["wN", 1, 2], ["wK", 4, 7], ["wP", 4, 4]],
+    "legalMoves": [[3, 1], [3, 2], [2, 1], [4, 1]]
+  },
+  {
+    "case": "grok-rook",
+    "from": [0, 5],
+    "to": [4, 3],
+    "blocker": [2, 4],
+    "pieces": [["bK", 6, 0], ["bB", 2, 1], ["bP", 4, 3], ["wP", 2, 4], ["wQ", 3, 5], ["wK", 6, 7]],
+    "legalMoves": [[1, 2], [3, 2], [0, 3], [5, 0]]
+  },
+  {
+    "case": "gemini-bxe6",
+    "from": [3, 6],
+    "to": [2, 2],
+    "blocker": [3, 5],
+    "pieces": [["bK", 6, 0], ["bP", 5, 1], ["bP", 1, 1], ["bN", 2, 2], ["bB", 4, 1], ["wB", 4, 2], ["wN", 3, 5], ["wQ", 3, 6], ["wK", 6, 7]],
+    "legalMoves": [[2, 5], [4, 5], [1, 6], [4, 6]]
+  },
+  {
+    "case": "o3-pin",
+    "from": [4, 2],
+    "to": [3, 1],
+    "blocker": [4, 0],
+    "pieces": [["bK", 6, 0], ["bQ", 4, 0], ["bN", 3, 1], ["wP", 4, 2], ["wN", 5, 5], ["wK", 4, 7]],
+    "legalMoves": [[4, 5], [6, 3], [3, 6], [5, 7]]
+  },
+  {
+    "case": "endgame-castle",
+    "from": [4, 0],
+    "to": [6, 0],
+    "blocker": [5, 0],
+    "pieces": [["bK", 4, 0], ["bR", 7, 0], ["bP", 6, 1], ["bP", 7, 1], ["wR", 5, 6], ["wK", 6, 7]],
+    "legalMoves": [[3, 0], [3, 1], [4, 1], [7, 2]]
+  }
+]
+```
+
+### Why the architectures differ
+
+The source describes Stockfish as maintaining a symbolic position (including bitboards) and using `movegen.cpp` to generate legal candidates before searching them. It names castling rights, pins, en passant, and blocking pieces as examples of rules to account for. It then describes minimax with alpha-beta pruning as exploring candidate continuations, with a neural evaluator called NNUE scoring positions. Its exact counts, speed, and guarantees should be checked against the engine version and code revision being discussed.
+
+The draft contrasts this with autoregressive next-token prediction:
+
+`P(token_t | token_1…token_{t-1})`
+
+It also gives this illustrative transformer expression:
+
+`P(token_t | token_1…token_{t-1}) = softmax(W_vocab · Attention(Q, K, V)_L)`
+
+In the article's example, a model sees chess written as PGN/SAN text. It may reproduce a familiar sequence such as the Ruy Lopez (`1. e4 e5 2. Nf3 Nc6 3. Bb5`), but producing plausible notation does not itself enforce the board's rules. The draft proposes three failure labels:
+
+- **State drift / context dilution:** the text history and an inferred board representation may diverge after a missed capture or update.
+- **Pointer misbinding:** two pieces of the same kind, such as rooks, may be confused when their positions matter.
+- **Line-of-sight hallucination:** a plausible-looking move may ignore an intervening piece.
+
+These are explanatory labels from the supplied article, not a verified taxonomy or a diagnosis for every language model.
+
+#### Architecture comparison as stated in the draft
+
+| Property | Stockfish 18 column in the source | “Frontier LLM” column in the source |
+| --- | --- | --- |
+| State model | 64-bit bitboards | Latent activations |
+| Move legality | “100% hard-coded” | Soft probability |
+| Lookahead | Alpha-beta, 30–40 plies | “None (or scratchpad)” |
+| Neural role | NNUE int8 leaf evaluation | Token generation |
+
+This table compresses unlike systems into two columns. Verify the engine and model versions and define what each row measures before drawing direct comparisons.
+
+### Data shown in the source's move-selection simulator
+
+The original HTML has an opening, midgame, and endgame simulator. The table keeps its phase labels, move snippets, engine values, candidate distributions, and “state drift” percentages in static form. The percentages and probabilities are figures from the draft, not independently measured results.
+
+| Phase and supplied context | Engine values and source's explanation | LLM values and source's explanation |
+| --- | --- | --- |
+| **Opening · Move 3 (Ruy Lopez)**. Context: `1. e4 e5 2. Nf3 Nc6 3.` | 29 legal candidates; 32-ply search; NNUE score `+0.32 (Equal)`; engine move `3. Bb5`. The draft says alpha-beta prunes 94% of suboptimal lines. | Candidate distribution: `Bb5` 64%, `Bc4` 23%, `d4` 9%, `Nc3` 4%. Draft “state drift”: 4%, described as low because many Ruy Lopez games appear in training data. |
+| **Midgame · Move 18 (Unseen Tactical Position)**. Context: `...14. Be3 Nxd4 15. Bxd4 Qa5 16. a3 Rfc8 17. Qe2 18.` | 38 legal candidates; 36-ply search; score `+1.65 (White Better)`; engine move `18. Rad1`. The source says futility pruning and late-move reductions take the effective branching factor below 2.0. | Candidate distribution: `Qxe7 (ILLEGAL)` 34%, `Rad1` 28%, `Bxa7 (LOSES)` 21%, `Rfe1` 17%. Draft “state drift”: 64%; it attributes this to a claimed unseen position, two confused rooks, and a missed pawn blocker on e6. |
+| **Endgame · Move 42 (Long History)**. Context: `...12. Ke2 ...29. Rxc5 ...40. Kf1 Re8 41. Kg2 42.` | 19 legal candidates; 44-ply search; score `+4.80 (Winning)`; engine move `42. Rh7+`. The source says six-piece Syzygy tablebases solve endgame branches “instantaneously.” | Candidate distribution: `O-O (ILLEGAL)` 38%, `Rxc5 (GHOST)` 27%, `Rh7+` 22%, `Kf3` 13%. Draft “state drift”: 92%; it says the model forgot an earlier king move and a captured rook. |
+
+The simulator also prints labels such as “Stockfish Search Engine,” “LLM Next-Token Predictor,” “legal candidates,” “search horizon,” “NNUE eval,” and “next-token probability distribution.” The current article keeps the example data, but does not reproduce the source HTML's animated search-tree graphic or claim the percentages are calibrated model probabilities.
+
+### Two development timelines presented by the source
+
+The source presents these parallel family trees. Dates, Elo deltas, game counts, and implementation details below are all draft claims requiring citations.
+
+#### Chess-engine milestones
+
+| Period / name in source | Description and claimed mechanism |
+| --- | --- |
+| **1949–1957 · Minimax Search Tree** | It names Alan Turing's Turochamp (1949), an explicit board representation, candidate moves and replies, leaf evaluation, and score propagation through a minimax tree. |
+| **1958–1997 · Alpha-Beta Pruning & Deep Blue** | It says alpha-beta removes branches shown to be worse than an existing choice. It claims IBM Deep Blue evaluated 200 million positions per second on 32 processors and defeated Garry Kasparov in a six-game match in 1997. |
+| **2008–2019 · Hand-Crafted Heuristics & Fishtest** | The source lists piece-square tables, king safety, late-move reductions (+100 Elo), null-move pruning (+150 Elo), and a Fishtest run of 9.8+ billion distributed games. It says the effective branching factor fell from about 35 to under 2. |
+| **2017–2026 · AlphaZero & NNUE (Stockfish 18)** | It claims AlphaZero learned chess in four hours through self-play, Stockfish adopted NNUE in August 2020 for an 80–100 Elo gain, and NNUE used about 30 of 40,960 sparse features with int8 updates for about 60 million evaluations per second. It further says hand-crafted evaluation was deleted in 2023 and Stockfish 18 reached 3,759 Elo. |
+
+#### Language-model milestones
+
+| Period / name in source | Description and claimed mechanism |
+| --- | --- |
+| **1958–1986 · Artificial Neural Networks** | Feed-forward layers map fixed inputs to outputs; the source characterizes them as lacking sequential memory for a game history. |
+| **1990–2014 · RNN / LSTM** | A fixed-size hidden state passes from one word or move to the next. The source describes this as a compression bottleneck for long-range details such as whether a rook moved many turns earlier. |
+| **2017–2022 · Transformers & Self-Attention (GPT-1 to GPT-4)** | The source says self-attention learns statistical patterns across a context window, but treats PGN as text and can confuse same-kind pieces such as rooks on different files. |
+| **2023–2026 · Reasoning Models** | It names o3, Gemini 3, and Claude; says extra chain-of-thought tokens can check moves, gives legality “up toward 99%” and ratings rising from about 500 to 1,000+, but says this still does not guarantee alpha-beta search or a symbolic board. These percentages and ratings need their test definitions and sources. |
+
+### Reported chess-strength figures and benchmark table
+
+The source says the ChessBench study trained a 270-million-parameter transformer on 10 million games and 15 billion Stockfish 16 action-values. It reports 2,895 Lichess blitz Elo against humans without test-time search, then 2,299 against bots, a drop of roughly 600 points, and says the model did not plan around threefold repetition. The source also compares this with Stockfish 16 at about 3,800 Elo.
+
+It further claims that reasoning systems such as Gemini 3 Pro and GPT-5.1 use scratchpad tokens to approach 99% move-legality verification and about 1,000 Elo; that Leela Chess Zero reached about 3,443 Elo; and that Stockfish 18 reached 3,759. These are not necessarily measurements from the same pools, dates, hardware, or protocols.
+
+The source's SVG bar chart uses these entries:
+
+| Label in source chart | Elo shown | Tag shown |
+| --- | ---: | --- |
+| Stockfish 18 (Alpha-Beta + NNUE) | 3,759 | Symbolic Search |
+| Leela Chess Zero (MCTS + 191M NN) | 3,443 | Search + Deep NN |
+| DeepMind ChessBench (270M, vs Humans) | 2,895 | No Search, Stockfish-Trained |
+| Magnus Carlsen (Peak Human GM) | 2,880 | Human Benchmark |
+| Chess-Llama (23M, 99.1% legal) | 1,400 | Fine-tuned |
+| Maia-1100 (Amateur Human Bot) | 1,100 | Amateur Baseline |
+| Reasoning LLMs (Gemini 3 Pro / GPT-5.1) | 1,020 | Thinking Scratchpad |
+| Standard LLMs (Claude Opus 4.5 / ChatGPT) | 500 | Next-Token Only |
+
+The source's companion table adds these entries:
+
+| Study or system as named in source | Setup and reported outcome | Limitation stated in source |
+| --- | --- | --- |
+| **Stockfish 18 (2026)** | Alpha-beta PVS, sparse int8 NNUE, bitboards; 3,759 peak Elo. | Outputs moves and centipawn scores; the source says it cannot explain ideas in prose. |
+| **DeepMind ChessBench (Ruoss et al., 2024)** | 270M transformer trained on 15B Stockfish-scored states; 2,895 Elo. | Requires Stockfish as teacher; source reports 2,299 vs. bots and a threefold-repetition limitation. |
+| **Karvonen Chess-GPT** | The source says linear probes decode board activations at 99%. | It reports 0.2–0.4% illegal moves on pins and argues that reconstructing a board is not the same as enforcing legality. |
+| **Kaggle Game Arena (Aug. 2025–Feb. 2026)** | Frontier models with no tools; source estimates top strength at about 1,000+ Elo. | It repeats the alleged three-retry forfeit rule and says there was no tree search. |
+| **ChessArena (Liu et al., 2025)** | 13 general-purpose LLMs across 800+ games and puzzles; source reports 0 of 13 beating Maia-1100. | It says some lost to random legal play. |
+
+The HTML labels the ratings as assembled from CCRL, TCEC, Lichess blitz, and published 2024–2026 benchmarks. That mixes rating systems and conditions; verify the underlying source for each number and avoid presenting the chart as a controlled head-to-head comparison.
+
+### The draft's metaphors and technical takeaways
+
+The original child-level interactive story names **Calculator Cat** and **Parrot Pup**. Cat checks the board and stops when a knight blocks a queen; Pup repeats a chess-sounding phrase such as “Queen takes pawn!” without checking the board. The comparison illustrates rule-checking versus plausible continuation; it is a metaphor, not a description of a model's literal internal process.
+
+The original everyday analogy compares **Stockfish to a GPS** with a map of streets, one-way signs, and dead ends, and compares a **chatbot to phone auto-complete** predicting a likely next word. The source says the analogy explains why one can reject a blocked route while the other may produce a plausible continuation without a live map.
+
+Its engineering recommendation is to match the architecture to the problem:
+
+**Uses it assigns to language models**
+
+- Natural-language-to-SQL and code completion when a human or compiler verifies the output.
+- Summarizing documents and translating text where several phrasings may be valid.
+- Explaining an engine's move and score in plain language; the HTML gives `+1.85` as an example.
+- Intent recognition and orchestration, including routing requests to deterministic tools through MCP.
+
+**Uses it assigns to rule-aware or symbolic systems**
+
+- Game rules and physics engines where invalid states should be prevented.
+- Financial ledgers and billing calculations that require exact arithmetic.
+- Configuration validation and workflow engines where skipped constraints corrupt state.
+- Search and planning verification, paired with a search system or specialized agents.
+
+The source's “winning hybrid” pattern is: let a language model propose, translate, or explain; let a deterministic engine or external verifier track state and enforce rules. It cites external MCTS work, LATS (ICML 2024), and orchestrator-worker multi-agent systems, and claims LATS reaches 92.7% pass@1 on HumanEval. Verify the cited work and benchmark before publication.
+
+### Sources listed in the supplied HTML
+
+The source file lists the following references without embedding URLs for most of them. Confirm the bibliographic details, primary-source links, and that each source supports the specific claim attached to it:
+
+- Dawid Siedlarz (2026), “Chess AI vs ChatGPT: Why Engines Win and LLMs Blunder” (Extensive Harmony).
+- Nico Westerdale (2026), “Why LLMs Can't Play Chess: State Drift, Pointer Misbinding & Hybrid Systems.”
+- Gary Marcus (2025), “Generative AI's Failure to Induce Robust Models of the World” (Marcus on AI).
+- Supreet Sethi (2026), “Why Stockfish is So Good & NNUE Architecture” (DEV Community).
+- Ruoss et al. (2024), “Grandmaster-Level Chess Without Search / ChessBench,” arXiv:2402.04494.
+- Liu et al. (2025), “ChessArena: Evaluating Strategic Reasoning of LLMs,” arXiv:2509.24239.
+- Silver et al. (2018), “AlphaZero Self-Play Reinforcement Learning,” *Science*, 362.
+- Google DeepMind & Kaggle (2025–2026), “Kaggle Game Arena Chess Benchmarks.”
+
+An autoregressive language model produces a distribution over the next token conditioned on prior tokens, often written as `P(token_t | token_1…token_{t-1})`. Chess moves encoded as PGN or SAN are text sequences; a syntactically plausible move token does not itself prove that the move is legal in the current position.
+
+A chess application can reconstruct a position from moves, but reliable play also needs explicit state transitions and rule checks. A chess engine typically generates legal candidates from its current position, then searches and evaluates continuations. The evaluator may use learned components; legality checking and move selection remain distinct responsibilities.
+
+A robust hybrid can keep a canonical board state, ask a language model for an explanation or candidate preference, restrict choices to generated legal moves, and validate the chosen move before applying it. The next request should use the updated board state rather than relying only on a growing text transcript.
+
+TODO: Cite primary documentation for PGN/SAN, position-state handling, and the chosen engine before adding implementation-specific details. Add sources before including claims about named models, matches, or benchmark scores.
 
 </section>

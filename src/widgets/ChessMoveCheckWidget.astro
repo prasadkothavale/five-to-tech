@@ -1,0 +1,153 @@
+<aside class="widget-card chess-widget rounded-xl border p-5" data-chess-move-widget>
+  <h2 class="widget-heading text-lg font-semibold">Try a simple move checker</h2>
+  <p class="widget-copy mt-2 text-sm leading-6">
+    Choose a piece, then click a starting square and a destination. The checker compares their movement shapes.
+  </p>
+
+  <label class="chess-piece-label mt-4">
+    Piece
+    <select class="chess-select" data-piece>
+      <option value="rook">Rook</option>
+      <option value="bishop">Bishop</option>
+      <option value="knight">Knight</option>
+    </select>
+  </label>
+
+  <div class="chess-board mt-4" role="group" aria-label="Empty chessboard">
+    {
+      Array.from({ length: 64 }, (_, index) => {
+        const row = Math.floor(index / 8);
+        const column = index % 8;
+        const square = `${'abcdefgh'[column]}${8 - row}`;
+        const color = (row + column) % 2 === 0 ? 'light' : 'dark';
+
+        return (
+          <button
+            class={`chess-square chess-square-${color}`}
+            type="button"
+            aria-label={`Square ${square}`}
+            aria-pressed="false"
+            data-square={square}
+          >
+            {square}
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <p class="chess-selection mt-3 text-sm" data-selection aria-live="polite">
+    Choose a starting square.
+  </p>
+  <button class="widget-action chess-check-button mt-2 rounded-lg px-4 py-2 text-sm font-semibold" type="button" disabled data-check>
+    Check move shape
+  </button>
+  <p class="chess-result mt-3 text-sm font-semibold" data-result aria-live="polite"></p>
+  <p class="chess-note mt-3 text-xs leading-5">
+    This checks movement shape on an empty board only. It does not check other pieces, whose turn it is, check, castling, or other full-game rules.
+  </p>
+</aside>
+
+<script>
+  const files = 'abcdefgh';
+
+  function getSquarePosition(square: string) {
+    const file = files.indexOf(square[0] ?? '');
+    const rank = Number(square[1]);
+
+    if (file < 0 || rank < 1 || rank > 8) return null;
+    return { file, rank };
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-chess-move-widget]').forEach((widget) => {
+    const squares = [...widget.querySelectorAll<HTMLButtonElement>('[data-square]')];
+    const piece = widget.querySelector<HTMLSelectElement>('[data-piece]');
+    const selectionText = widget.querySelector<HTMLElement>('[data-selection]');
+    const checkButton = widget.querySelector<HTMLButtonElement>('[data-check]');
+    const result = widget.querySelector<HTMLElement>('[data-result]');
+
+    if (squares.length !== 64 || !piece || !selectionText || !checkButton || !result) {
+      throw new Error('Chess move checker markup is incomplete.');
+    }
+
+    let selectedSquares: string[] = [];
+
+    const updateSelection = () => {
+      squares.forEach((square) => {
+        const selected = selectedSquares.includes(square.dataset.square ?? '');
+        square.setAttribute('aria-pressed', String(selected));
+      });
+
+      checkButton.disabled = selectedSquares.length !== 2;
+      selectionText.textContent =
+        selectedSquares.length === 0
+          ? 'Choose a starting square.'
+          : selectedSquares.length === 1
+            ? `Starting square: ${selectedSquares[0]}. Choose a destination.`
+            : `Selected move: ${selectedSquares[0]} → ${selectedSquares[1]}.`;
+      result.textContent = '';
+    };
+
+    squares.forEach((square) => {
+      square.addEventListener('click', () => {
+        const coordinate = square.dataset.square;
+        if (!coordinate) return;
+
+        if (selectedSquares.length === 0 || selectedSquares.length === 2) {
+          selectedSquares = [coordinate];
+        } else if (selectedSquares[0] === coordinate) {
+          selectedSquares = [];
+        } else {
+          selectedSquares.push(coordinate);
+        }
+
+        updateSelection();
+      });
+    });
+
+    piece.addEventListener('change', () => {
+      result.textContent = '';
+    });
+
+    checkButton.addEventListener('click', () => {
+      const from = selectedSquares[0];
+      const to = selectedSquares[1];
+      if (!from || !to) return;
+
+      const start = getSquarePosition(from);
+      const end = getSquarePosition(to);
+      if (!start || !end) {
+        result.textContent = 'Choose valid board squares.';
+        return;
+      }
+
+      const fileDistance = Math.abs(start.file - end.file);
+      const rankDistance = Math.abs(start.rank - end.rank);
+      if (fileDistance === 0 && rankDistance === 0) {
+        result.textContent = 'Choose two different squares.';
+        return;
+      }
+
+      let matchesMovementShape: boolean;
+      switch (piece.value) {
+        case 'rook':
+          matchesMovementShape = fileDistance === 0 || rankDistance === 0;
+          break;
+        case 'bishop':
+          matchesMovementShape = fileDistance === rankDistance;
+          break;
+        case 'knight':
+          matchesMovementShape = fileDistance * rankDistance === 2;
+          break;
+        default:
+          result.textContent = 'Choose a supported piece.';
+          return;
+      }
+
+      const pieceName = piece.options[piece.selectedIndex]?.textContent?.toLowerCase() ?? 'piece';
+      result.textContent = matchesMovementShape
+        ? `That matches a ${pieceName}'s movement shape on an empty board.`
+        : `That does not match a ${pieceName}'s movement shape.`;
+    });
+  });
+</script>
