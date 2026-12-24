@@ -35,7 +35,7 @@ const widgets = (topic.data.widgets ?? []).map((id) => {
     <a class="site-link text-sm font-semibold" href={`${baseUrl}#topics`}>
       ← All topics
     </a>
-    <header class="mt-6 max-w-3xl">
+    <header class="article-column mt-6">
       <p class="site-accent text-sm font-semibold uppercase tracking-[0.18em]">Topic</p>
       <h1 class="site-heading mt-3 text-4xl font-bold tracking-tight">{topic.data.title}</h1>
       <p class="site-muted mt-4 text-lg leading-8">{topic.data.summary}</p>
@@ -43,15 +43,16 @@ const widgets = (topic.data.widgets ?? []).map((id) => {
 
     <p class="site-muted mt-8 text-sm" aria-live="polite" data-level-fallback hidden></p>
     <div
-      class="article-content mt-8 max-w-3xl"
+      class="article-content article-column mt-8"
       data-article-content
       data-available-levels={availableLevelKeys}
+      data-age5-theme={topic.data.age5Theme}
     >
       <Content />
     </div>
 
     {widgets.length > 0 && (
-      <section class="mt-10 grid max-w-3xl gap-4" aria-label="Learning activities">
+      <section class="article-column mt-10 grid gap-4" aria-label="Learning activities">
         {widgets.map(({ component: Widget }) => <Widget />)}
       </section>
     )}

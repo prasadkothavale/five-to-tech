@@ -7,6 +7,7 @@ const topics = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     summary: z.string().min(1),
+    age5Theme: z.enum(['sea', 'landscape', 'sky']),
     levels: z.object({
       'age-5': z.boolean(),
       general: z.boolean(),

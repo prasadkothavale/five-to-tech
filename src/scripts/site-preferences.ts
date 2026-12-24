@@ -1,5 +1,7 @@
 const readingLevels = ['age-5', 'general', 'technical'] as const;
 type ReadingLevel = (typeof readingLevels)[number];
+const age5Themes = ['sea', 'landscape', 'sky'] as const;
+type Age5Theme = (typeof age5Themes)[number];
 
 const readingLevelLabels: Record<ReadingLevel, string> = {
   'age-5': 'Age 5',
@@ -13,14 +15,20 @@ function isReadingLevel(value: string | null): value is ReadingLevel {
   return value !== null && readingLevels.includes(value as ReadingLevel);
 }
 
-function applyReadingLevel(preferred: ReadingLevel) {
-  document.documentElement.dataset.theme = preferred;
+function isAge5Theme(value: string | undefined): value is Age5Theme {
+  return value !== undefined && age5Themes.includes(value as Age5Theme);
+}
 
+function applyReadingLevel(preferred: ReadingLevel) {
   document.querySelectorAll<HTMLInputElement>('[data-reading-level]').forEach((input) => {
     input.checked = input.value === preferred;
   });
 
   const article = document.querySelector<HTMLElement>('[data-article-content]');
+  const articleTheme = article?.dataset.age5Theme;
+  document.documentElement.dataset.theme =
+    preferred === 'age-5' ? (isAge5Theme(articleTheme) ? articleTheme : 'sea') : preferred;
+
   if (!article) return;
 
   const available = new Set(article.dataset.availableLevels?.split(' ') ?? []);

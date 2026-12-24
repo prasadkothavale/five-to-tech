@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import '../styles/global.css';
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const { title, description = 'Clear, layered explanations of technical ideas.' } = Astro.props;
+const topics = await getCollection('topics');
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -23,7 +25,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   </head>
   <body>
     <header class="site-header border-b">
-      <nav class="site-nav mx-auto flex max-w-5xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Main navigation">
+      <nav class="site-nav mx-auto flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Main navigation">
         <a class="site-brand font-bold tracking-tight" href={baseUrl}>five-to-tech</a>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
           <a class="site-nav-link text-sm font-medium" href={`${baseUrl}#topics`}>Topics</a>
@@ -47,11 +49,30 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </div>
       </nav>
     </header>
-    <main class="mx-auto max-w-5xl px-5 py-10 md:py-14">
-      <slot />
-    </main>
+    <div class="site-frame">
+      <aside class="site-sidebar" aria-label="Page navigation">
+        <nav>
+          <p class="sidebar-kicker">Navigate</p>
+          <a class="sidebar-link" href={baseUrl}>Home</a>
+          <a class="sidebar-link" href={`${baseUrl}#topics`}>All topics</a>
+          <p class="sidebar-kicker">Articles</p>
+          <ul class="sidebar-articles">
+            {topics.map((topic) => (
+              <li>
+                <a class="sidebar-link" href={`${baseUrl}topics/${topic.id}/`}>
+                  {topic.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+      <main class="site-main px-5 py-10 md:py-14">
+        <slot />
+      </main>
+    </div>
     <footer class="site-footer border-t">
-      <div class="mx-auto max-w-5xl px-5 py-6 text-sm">
+      <div class="site-footer-inner mx-auto px-5 py-6 text-sm">
         Code: MIT · Articles and learning content: CC BY 4.0
       </div>
     </footer>

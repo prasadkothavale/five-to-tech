@@ -7,11 +7,12 @@ without a reload and the choice is remembered on the same browser.
 Topics can include small, optional browser-side activities to help readers
 explore an idea. Starter articles are outlines, not researched claims.
 
-The three themes are intentionally distinct: sky, mint, and violet colors, a
-small cartoon, and larger text for Age 5; an Apple-inspired light theme with a
-frosted header and segmented level picker for General; and a Tailwind-inspired
-dark theme with indigo/cyan gradients, grid details, and monospace accents for
-Technical.
+Age 5 has three palette options—sea, landscape, and sky—chosen per article in
+MDX. General uses a light interface with a frosted header and segmented level
+picker. Technical uses a dark blueprint treatment with grid and hatch lines,
+stencil-style titles, and monospace details. On wide screens, page navigation
+appears at the left. Article text is wider than the initial scaffold while
+remaining capped for comfortable line length.
 
 ## Quickstart in Codespaces
 
@@ -30,6 +31,7 @@ src/
     topics/       MDX topic articles
   layouts/        Shared site layout
   pages/          Topic index and generated topic routes
+  scripts/        Browser-side reading level and theme preferences
   styles/         Tailwind and global styles
   widgets/        Optional interactive activity components and registry
 .github/
@@ -41,7 +43,8 @@ src/
 1. Create `src/content/topics/<topic-slug>.mdx`.
 2. Add frontmatter with a non-empty `title`, `summary`, and all three required
    `levels` keys: `age-5`, `general`, and `technical`. Set a level to `true` when
-   it is available and `false` when it is not ready.
+   it is available and `false` when it is not ready. Set `age5Theme` to `sea`,
+   `landscape`, or `sky` to choose that article's Age 5 palette.
 3. Add a `<section data-depth="age-5">`, `<section data-depth="general">`, and/or
    `<section data-depth="technical">` for available levels. Write normal MDX
    inside each section. The site-wide picker displays the matching section
@@ -53,7 +56,8 @@ src/
 
 The three level keys are the initial content contract. If a new depth is added,
 update the collection schema, the depth labels and fallback order in
-`src/scripts/site-preferences.ts`, and this documentation together.
+`src/scripts/site-preferences.ts`, and this documentation together. New Age 5
+palettes must be added to the collection schema and the theme styles.
 
 ## Widgets
 
