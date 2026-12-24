@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Clear, layered explanations of technical ideas.' } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} | five-to-tech</title>
+  </head>
+  <body>
+    <header class="site-header border-b">
+      <nav class="site-nav mx-auto flex max-w-5xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Main navigation">
+        <a class="site-brand font-bold tracking-tight" href={baseUrl}>five-to-tech</a>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+          <a class="site-nav-link text-sm font-medium" href={`${baseUrl}#topics`}>Topics</a>
+          <fieldset class="reading-level-picker">
+            <legend>Reading level</legend>
+            <div class="reading-level-options">
+              <label>
+                <input type="radio" name="reading-level" value="age-5" data-reading-level />
+                <span>Age 5</span>
+              </label>
+              <label>
+                <input type="radio" name="reading-level" value="general" data-reading-level checked />
+                <span>General</span>
+              </label>
+              <label>
+                <input type="radio" name="reading-level" value="technical" data-reading-level />
+                <span>Technical</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-5 py-10 md:py-14">
+      <slot />
+    </main>
+    <footer class="site-footer border-t">
+      <div class="mx-auto max-w-5xl px-5 py-6 text-sm">
+        Code: MIT · Articles and learning content: CC BY 4.0
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  import '../scripts/site-preferences.ts';
+</script>

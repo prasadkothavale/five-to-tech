@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { widgetRegistry } from '../../widgets/registry';
+
+export async function getStaticPaths() {
+  return (await getCollection('topics')).map((topic) => ({
+    params: { slug: topic.id },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const { Content } = await render(topic);
+const availableLevels = Object.entries(topic.data.levels)
+  .filter(([, available]) => available)
+  .map(([level]) => level);
+const availableLevelKeys = availableLevels.join(' ');
+const widgets = (topic.data.widgets ?? []).map((id) => {
+  const widget = widgetRegistry[id as keyof typeof widgetRegistry];
+
+  if (!widget) {
+    throw new Error(`Unknown widget "${id}" in topic "${topic.id}". Add it to src/widgets/registry.ts.`);
+  }
+
+  return widget;
+});
+---
+
+<SiteLayout title={topic.data.title} description={topic.data.summary}>
+  <article>
+    <a class="site-link text-sm font-semibold" href={`${baseUrl}#topics`}>
+      ← All topics
+    </a>
+    <header class="mt-6 max-w-3xl">
+      <p class="site-accent text-sm font-semibold uppercase tracking-[0.18em]">Topic</p>
+      <h1 class="site-heading mt-3 text-4xl font-bold tracking-tight">{topic.data.title}</h1>
+      <p class="site-muted mt-4 text-lg leading-8">{topic.data.summary}</p>
+    </header>
+
+    <p class="site-muted mt-8 text-sm" aria-live="polite" data-level-fallback hidden></p>
+    <div
+      class="article-content mt-8 max-w-3xl"
+      data-article-content
+      data-available-levels={availableLevelKeys}
+    >
+      <Content />
+    </div>
+
+    {widgets.length > 0 && (
+      <section class="mt-10 grid max-w-3xl gap-4" aria-label="Learning activities">
+        {widgets.map(({ component: Widget }) => <Widget />)}
+      </section>
+    )}
+  </article>
+</SiteLayout>
