@@ -127,8 +127,7 @@ body {
 }
 
 .site-frame {
-  width: min(100%, 96rem);
-  margin-inline: auto;
+  width: 100%;
 }
 
 .site-sidebar {
@@ -579,7 +578,7 @@ body {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 4rem);
-    padding-inline: 2rem;
+    padding-inline: clamp(1.25rem, 3vw, 3rem);
   }
 
   .site-sidebar {
