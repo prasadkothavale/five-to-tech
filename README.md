@@ -89,8 +89,11 @@ also be run manually. It sets `SITE_BASE=/five-to-tech` for this repository's
 GitHub Pages project site. For a local root deployment, the default base is `/`;
 set `SITE_BASE` to override it for another deployment.
 
-In the repository's **Settings → Pages**, set the publishing source to
-**GitHub Actions**. The first deployment requires this setting.
+Before the first deployment, enable Pages in the repository's **Settings →
+Pages** and set the publishing source to **GitHub Actions**. If
+`actions/deploy-pages` fails with `Failed to create deployment (status: 404)`,
+Pages has not been enabled for the repository yet. The workflow cannot
+initialize this setting using its default `GITHUB_TOKEN`.
 
 ## Licensing
 
