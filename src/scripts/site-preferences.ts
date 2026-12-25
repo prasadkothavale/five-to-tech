@@ -67,7 +67,13 @@ document.querySelectorAll<HTMLInputElement>('[data-reading-level]').forEach((inp
     if (!input.checked || !isReadingLevel(input.value)) return;
 
     localStorage.setItem(preferenceKey, input.value);
-    applyReadingLevel(input.value);
+    const level = input.value;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && document.startViewTransition) {
+      document.startViewTransition(() => applyReadingLevel(level));
+    } else {
+      applyReadingLevel(level);
+    }
   });
 });
 
