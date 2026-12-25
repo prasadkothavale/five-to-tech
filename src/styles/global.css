@@ -153,7 +153,7 @@ body {
 
 .site-nav {
   display: grid;
-  width: min(100%, 96rem);
+  width: 100%;
   min-height: 4.5rem;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -164,6 +164,17 @@ body {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+}
+
+.site-nav-icon {
+  display: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .site-nav > .reading-level-picker {
@@ -242,7 +253,26 @@ body {
 }
 
 .site-brand {
-  font-size: 1.15rem;
+  font-size: 2.5rem;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+.home-brand {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1;
+}
+
+.site-brand .home-level-logo {
+  display: none;
+  min-height: 0;
+  font-size: inherit;
+  line-height: 1;
+}
+
+.site-brand .home-level-logo--general {
+  display: block;
 }
 
 .site-nav-link,
@@ -473,6 +503,8 @@ body {
   font-weight: 700;
   letter-spacing: -0.07em;
   transform: rotate(-4deg);
+  position: relative;
+  top: -10px;
 }
 
 .home-level-logo--general {
@@ -491,6 +523,20 @@ body {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.terminal-prompt {
+  color: var(--accent);
+}
+
+.terminal-cursor {
+  animation: terminal-cursor-blink 1s step-end infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  50% {
+    visibility: hidden;
+  }
 }
 
 .home-level-name {
@@ -1066,11 +1112,6 @@ body {
   pointer-events: none;
 }
 
-:root[data-theme="technical"] .site-brand::before {
-  content: "> ";
-  color: #67e8f9;
-}
-
 @media (min-width: 1100px) {
   .site-frame {
     display: grid;
@@ -1134,18 +1175,45 @@ body {
 
 @media (max-width: 639px) {
   .site-nav {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 0.6rem 1rem;
     padding-block: 0.65rem;
   }
 
+  .site-nav > .site-brand {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    margin-left: 0;
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
+    white-space: nowrap;
+  }
+
   .site-nav-links {
+    grid-column: 3;
+    grid-row: 1;
     justify-self: end;
-    gap: 1rem;
+    gap: 0.35rem;
+  }
+
+  .site-nav-links a {
+    display: grid;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    place-items: center;
+  }
+
+  .site-nav-icon {
+    display: block;
+  }
+
+  .site-nav-label {
+    display: none;
   }
 
   .site-nav > .reading-level-picker {
     grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: center;
   }
 

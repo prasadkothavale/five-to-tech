@@ -19,6 +19,11 @@ const topicArtwork = new Set([
 
 <SiteLayout title="Learn technical ideas at your depth" homePage>
   <section class="home-hero">
+    <a class="site-brand home-brand" href={baseUrl} aria-label="five-to-tech home">
+      <span class="home-level-logo home-level-logo--age5" aria-hidden="true">five to tech!</span>
+      <span class="home-level-logo home-level-logo--general" aria-hidden="true">five<span>-</span>to<span>-</span>tech</span>
+      <span class="home-level-logo home-level-logo--technical" aria-hidden="true"><span class="terminal-prompt">5:&gt;</span> tech<span class="terminal-cursor">_</span></span>
+    </a>
     <p class="site-accent home-eyebrow">Curiosity at every level</p>
     <h1 class="site-heading home-title">Big ideas, explained your way.</h1>
     <p class="site-muted home-intro">
@@ -42,7 +47,7 @@ const topicArtwork = new Set([
         </label>
         <label class="home-level-option home-level-option--technical">
           <input type="radio" name="reading-level" value="technical" data-reading-level />
-          <span class="home-level-logo home-level-logo--technical" aria-hidden="true">(5 < TECH)</span>
+          <span class="home-level-logo home-level-logo--technical" aria-hidden="true"><span class="terminal-prompt">5:&gt;</span> tech<span class="terminal-cursor">_</span></span>
           <span class="home-level-name">Technical</span>
           <span class="home-level-description">Deeper details and how it works</span>
         </label>
