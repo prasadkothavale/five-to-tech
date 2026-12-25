@@ -11,77 +11,82 @@ const depthLabels = {
   general: 'General',
   technical: 'Technical',
 };
+const topicArtwork = new Set([
+  'why-ai-agents-blunder-at-chess',
+  'dslr-vs-smartphone-camera',
+]);
 ---
 
-<SiteLayout title="Learn technical ideas at your depth">
-  <section class="home-hero max-w-3xl">
-    <p class="site-accent text-sm font-semibold uppercase tracking-[0.18em]">Curiosity at every level</p>
-    <h1 class="site-heading mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-      Big ideas, explained your way.
-    </h1>
-    <p class="site-muted mt-5 text-lg leading-8">
-      Explore technical topics with a reading depth that fits you, then learn by trying small interactive activities.
+<SiteLayout title="Learn technical ideas at your depth" homePage>
+  <section class="home-hero">
+    <p class="site-accent home-eyebrow">Curiosity at every level</p>
+    <h1 class="site-heading home-title">Big ideas, explained your way.</h1>
+    <p class="site-muted home-intro">
+      Explore how technology works, from a first curious question to the details under the hood.
+      Pick a reading level and dive into a topic.
     </p>
-    <svg
-      class="hero-mascot mt-6"
-      viewBox="0 0 160 150"
-      role="img"
-      aria-label="A friendly little robot"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M80 10v18" stroke="var(--mascot-stroke)" stroke-width="8" stroke-linecap="round" />
-      <circle cx="80" cy="9" r="8" fill="var(--mascot-antenna)" />
-      <rect
-        x="28"
-        y="34"
-        width="104"
-        height="88"
-        rx="28"
-        fill="var(--mascot-shell)"
-        stroke="var(--mascot-stroke)"
-        stroke-width="7"
-      />
-      <circle cx="61" cy="70" r="9" fill="var(--mascot-eye)" />
-      <circle cx="99" cy="70" r="9" fill="var(--mascot-eye)" />
-      <path
-        d="M60 94c10 12 30 12 40 0"
-        fill="none"
-        stroke="var(--mascot-smile)"
-        stroke-width="7"
-        stroke-linecap="round"
-      />
-      <path
-        d="M28 66H12m136 0h-16M52 132l-8 12m64-12 8 12"
-        stroke="var(--mascot-stroke)"
-        stroke-width="7"
-        stroke-linecap="round"
-      />
-      <circle cx="20" cy="50" r="6" fill="var(--mascot-sparkle)" />
-      <path d="m138 35 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="var(--mascot-antenna)" />
-    </svg>
+    <fieldset class="home-level-picker">
+      <legend>Choose how you want to explore</legend>
+      <div class="home-level-options">
+        <label class="home-level-option home-level-option--age5">
+          <input type="radio" name="reading-level" value="age-5" data-reading-level />
+          <span class="home-level-logo home-level-logo--age5" aria-hidden="true">five!</span>
+          <span class="home-level-name">Age 5</span>
+          <span class="home-level-description">Big ideas, made simple</span>
+        </label>
+        <label class="home-level-option home-level-option--general">
+          <input type="radio" name="reading-level" value="general" data-reading-level checked />
+          <span class="home-level-logo home-level-logo--general" aria-hidden="true">five<span>·</span>to<span>·</span>tech</span>
+          <span class="home-level-name">General</span>
+          <span class="home-level-description">Clear explanations for everyone</span>
+        </label>
+        <label class="home-level-option home-level-option--technical">
+          <input type="radio" name="reading-level" value="technical" data-reading-level />
+          <span class="home-level-logo home-level-logo--technical" aria-hidden="true">5 / TECH</span>
+          <span class="home-level-name">Technical</span>
+          <span class="home-level-description">Deeper details and how it works</span>
+        </label>
+      </div>
+    </fieldset>
   </section>
 
-  <section id="topics" class="mt-12">
-    <h2 class="site-heading text-2xl font-bold tracking-tight">Topics</h2>
-    <ul class="mt-5 grid gap-4 md:grid-cols-2">
+  <section id="topics" class="home-topics">
+    <div class="home-topics-heading">
+      <p class="site-accent home-eyebrow">Keep exploring</p>
+      <h2 class="site-heading">Find your next rabbit hole.</h2>
+      <p class="site-muted">One topic, multiple ways in. Choose the explanation that works for you.</p>
+    </div>
+    <ul class="home-topic-grid">
       {topics.map((topic) => (
-        <li class="topic-card rounded-2xl border p-6 shadow-sm">
+        <li>
           <a
-            class="topic-link text-xl font-semibold"
+            class="topic-card home-topic-card"
             href={`${baseUrl}topics/${topic.id}/`}
           >
-            {topic.data.title}
+            <span class="topic-artwork" aria-hidden="true">
+              {(['age-5', 'general', 'technical'] as const).map((theme) => (
+                <img
+                  class:list={['topic-art', `topic-art--${theme}`]}
+                  src={`${baseUrl}images/topics/${topicArtwork.has(topic.id) ? topic.id : 'topic-placeholder'}-${theme}.svg`}
+                  alt=""
+                  loading="lazy"
+                />
+              ))}
+            </span>
+            <span class="home-topic-copy">
+              <span class="topic-link home-topic-title">{topic.data.title}</span>
+              <span class="site-muted home-topic-summary">{topic.data.summary}</span>
+              <span class="home-topic-levels" aria-label="Available reading levels">
+                {Object.entries(topic.data.levels)
+                  .filter(([, available]) => available)
+                  .map(([level]) => (
+                    <span class:list={['home-topic-badge', `home-topic-badge--${level}`]}>
+                      {depthLabels[level as keyof typeof depthLabels]}
+                    </span>
+                  ))}
+              </span>
+            </span>
           </a>
-          <p class="site-muted mt-2 leading-7">{topic.data.summary}</p>
-          <p class="site-muted mt-4 text-sm">
-            Available levels:
-            {
-              Object.entries(topic.data.levels)
-                .filter(([, available]) => available)
-                .map(([level]) => depthLabels[level as keyof typeof depthLabels])
-                .join(' · ')
-            }
-          </p>
         </li>
       ))}
     </ul>

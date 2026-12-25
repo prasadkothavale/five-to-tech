@@ -34,6 +34,8 @@ src/
   scripts/        Browser-side reading level and theme preferences
   styles/         Tailwind and global styles
   widgets/        Optional interactive activity components and registry
+public/
+  images/topics/  Theme-specific topic card illustrations and generic fallbacks
 .github/
   workflows/      GitHub Pages deployment workflow
 ```
@@ -58,6 +60,48 @@ The three level keys are the initial content contract. If a new depth is added,
 update the collection schema, the depth labels and fallback order in
 `src/scripts/site-preferences.ts`, and this documentation together. New Age 5
 palettes must be added to the collection schema and the theme styles.
+
+## Contribute an article
+
+The public repository accepts contributions through pull requests to `main`.
+Issues are enabled for questions and suggestions. There is currently no pull
+request template, and the Pages workflow runs on pushes to `main` or when
+manually started; it does not run automatically for pull requests. Check the
+pull request page for any repository checks or review requirements before
+merging.
+
+1. Fork this repository on GitHub, then clone your fork and create a branch:
+
+   ```sh
+   git clone https://github.com/<your-username>/five-to-tech.git
+   cd five-to-tech
+   git switch -c add-<topic-slug>
+   npm ci
+   ```
+
+2. Add `src/content/topics/<topic-slug>.mdx`. Follow the frontmatter and
+   reading-level section format in [Add a topic or reading level](#add-a-topic-or-reading-level).
+   Set an `age5Theme`, mark available levels accurately, and include a section
+   for each available level.
+   Topic-card illustrations are optional: add `public/images/topics/<topic-slug>-age-5.svg`,
+   `-general.svg`, and `-technical.svg` and register the slug in
+   `src/pages/index.astro`. Cards use generic artwork until all three variants
+   are provided.
+3. Research and fact-check claims at every level. Link to reliable sources,
+   verify citations against the original material, and leave `TODO` markers
+   for anything that still needs research. Do not submit invented citations,
+   benchmarks, or test results.
+4. Run the checks locally:
+
+   ```sh
+   npm run check
+   npm run build
+   ```
+
+5. Commit and push your branch to your fork, then open a pull request on GitHub
+   with the base repository `prasadkothavale/five-to-tech` and base branch
+   `main`. Describe the article and its sources, and note the checks you ran.
+   Respond to review feedback and wait for approval before merging.
 
 ## Widgets
 

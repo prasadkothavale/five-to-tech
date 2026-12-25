@@ -5,9 +5,14 @@ import '../styles/themes.css';
 interface Props {
   title: string;
   description?: string;
+  homePage?: boolean;
 }
 
-const { title, description = 'Clear, layered explanations of technical ideas.' } = Astro.props;
+const {
+  title,
+  description = 'Clear, layered explanations of technical ideas.',
+  homePage = false,
+} = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -25,13 +30,15 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Fredoka:wght@400;600&family=IBM+Plex+Mono:wght@500;700&display=swap" />
     <title>{title} | five-to-tech</title>
   </head>
-  <body>
-    <header class="site-header border-b">
-      <nav class="site-nav mx-auto flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Main navigation">
-        <a class="site-brand font-bold tracking-tight" href={baseUrl}>five-to-tech</a>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <a class="site-nav-link text-sm font-medium" href={baseUrl}>Home</a>
-          <a class="site-nav-link text-sm font-medium" href={`${baseUrl}#topics`}>Topics</a>
+  <body class={homePage ? 'home-page' : undefined}>
+    {!homePage && (
+      <header class="site-header border-b">
+        <nav class="site-nav mx-auto px-5 py-4" aria-label="Main navigation">
+          <a class="site-brand font-bold tracking-tight" href={baseUrl}>five-to-tech</a>
+          <div class="site-nav-links">
+            <a class="site-nav-link text-sm font-medium" href={baseUrl}>Home</a>
+            <a class="site-nav-link text-sm font-medium" href={`${baseUrl}#topics`}>Topics</a>
+          </div>
           <fieldset class="reading-level-picker">
             <legend>Reading level</legend>
             <div class="reading-level-options">
@@ -49,28 +56,31 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
               </label>
             </div>
           </fieldset>
-        </div>
-      </nav>
-    </header>
-    <div class="site-frame">
+        </nav>
+      </header>
+    )}
+    <div class:list={['site-frame', homePage && 'home-page-frame']}>
       <aside class="site-sidebar">
         <nav aria-labelledby="toc-title">
           <p class="sidebar-kicker" id="toc-title">On this page</p>
           <ul class="sidebar-articles" data-toc></ul>
         </nav>
       </aside>
-      <main class="site-main px-5 py-10 md:py-14">
+      <main class:list={['site-main px-5 py-10 md:py-14', homePage && 'home-page-main']}>
         <slot />
       </main>
     </div>
     <footer class="site-footer border-t">
       <div class="site-footer-inner mx-auto px-5 text-sm">
-        <p><span class="ink">five-to-tech: technical ideas, explained at your depth.</span></p>
+        <p class="site-footer-tagline"><span class="ink">five-to-tech: technical ideas, explained at your depth.</span></p>
+        <p class="site-footer-copyright">
+          <span class="ink">© {new Date().getFullYear()} five-to-tech · Code: MIT · Content: CC BY 4.0</span>
+        </p>
         <p class="site-footer-links">
           <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech">GitHub</a>
           <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech/issues/new">Report a mistake or suggest a topic</a>
+          <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech#contribute-an-article">Contribute an article</a>
         </p>
-        <p><span class="ink">Code: MIT · Articles and learning content: CC BY 4.0</span></p>
       </div>
     </footer>
   </body>
