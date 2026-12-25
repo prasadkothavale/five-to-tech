@@ -1,3 +1,5 @@
+import { buildContents } from './page-contents';
+
 const readingLevels = ['age-5', 'general', 'technical'] as const;
 type ReadingLevel = (typeof readingLevels)[number];
 const age5Themes = ['sea', 'landscape', 'sky'] as const;
@@ -62,6 +64,11 @@ function applyReadingLevel(preferred: ReadingLevel) {
   }
 }
 
+function showLevel(level: ReadingLevel) {
+  applyReadingLevel(level);
+  buildContents();
+}
+
 document.querySelectorAll<HTMLInputElement>('[data-reading-level]').forEach((input) => {
   input.addEventListener('change', () => {
     if (!input.checked || !isReadingLevel(input.value)) return;
@@ -70,12 +77,12 @@ document.querySelectorAll<HTMLInputElement>('[data-reading-level]').forEach((inp
     const level = input.value;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!still && document.startViewTransition) {
-      document.startViewTransition(() => applyReadingLevel(level));
+      document.startViewTransition(() => showLevel(level));
     } else {
-      applyReadingLevel(level);
+      showLevel(level);
     }
   });
 });
 
 const savedLevel = localStorage.getItem(preferenceKey);
-applyReadingLevel(isReadingLevel(savedLevel) ? savedLevel : 'general');
+showLevel(isReadingLevel(savedLevel) ? savedLevel : 'general');

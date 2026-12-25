@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import '../styles/global.css';
 import '../styles/themes.css';
 
@@ -9,7 +8,6 @@ interface Props {
 }
 
 const { title, description = 'Clear, layered explanations of technical ideas.' } = Astro.props;
-const topics = await getCollection('topics');
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -32,6 +30,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <nav class="site-nav mx-auto flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Main navigation">
         <a class="site-brand font-bold tracking-tight" href={baseUrl}>five-to-tech</a>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+          <a class="site-nav-link text-sm font-medium" href={baseUrl}>Home</a>
           <a class="site-nav-link text-sm font-medium" href={`${baseUrl}#topics`}>Topics</a>
           <fieldset class="reading-level-picker">
             <legend>Reading level</legend>
@@ -54,21 +53,10 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       </nav>
     </header>
     <div class="site-frame">
-      <aside class="site-sidebar" aria-label="Page navigation">
-        <nav>
-          <p class="sidebar-kicker">Navigate</p>
-          <a class="sidebar-link" href={baseUrl}>Home</a>
-          <a class="sidebar-link" href={`${baseUrl}#topics`}>All topics</a>
-          <p class="sidebar-kicker">Articles</p>
-          <ul class="sidebar-articles">
-            {topics.map((topic) => (
-              <li>
-                <a class="sidebar-link" href={`${baseUrl}topics/${topic.id}/`}>
-                  {topic.data.title}
-                </a>
-              </li>
-            ))}
-          </ul>
+      <aside class="site-sidebar">
+        <nav aria-labelledby="toc-title">
+          <p class="sidebar-kicker" id="toc-title">On this page</p>
+          <ul class="sidebar-articles" data-toc></ul>
         </nav>
       </aside>
       <main class="site-main px-5 py-10 md:py-14">
@@ -76,8 +64,13 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       </main>
     </div>
     <footer class="site-footer border-t">
-      <div class="site-footer-inner mx-auto px-5 py-6 text-sm">
-        Code: MIT · Articles and learning content: CC BY 4.0
+      <div class="site-footer-inner mx-auto px-5 text-sm">
+        <p><span class="ink">five-to-tech: technical ideas, explained at your depth.</span></p>
+        <p class="site-footer-links">
+          <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech">GitHub</a>
+          <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech/issues/new">Report a mistake or suggest a topic</a>
+        </p>
+        <p><span class="ink">Code: MIT · Articles and learning content: CC BY 4.0</span></p>
       </div>
     </footer>
   </body>
