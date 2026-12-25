@@ -384,7 +384,7 @@ body {
 }
 
 .home-title {
-  max-width: 15ch;
+  max-width: 20ch;
   margin: 0.75rem 0 0;
   font-size: clamp(2.5rem, 6vw, 5rem);
   line-height: 1.08;
