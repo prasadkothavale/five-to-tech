@@ -362,6 +362,63 @@ body {
   width: min(100%, 84ch);
 }
 
+.chess-team-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.chess-team-card {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 0.8fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.chess-team-piece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--accent);
+  text-align: center;
+}
+
+.article-content .chess-team-piece h3 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.chess-team-icon {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+}
+
+.chess-team-card blockquote {
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.article-content .chess-team-card blockquote p {
+  margin: 0;
+  font-size: inherit;
+}
+
 .site-heading {
   letter-spacing: -0.035em;
 }
@@ -1140,10 +1197,18 @@ body {
   .home-topic-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .chess-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) {
   .home-topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chess-team-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
