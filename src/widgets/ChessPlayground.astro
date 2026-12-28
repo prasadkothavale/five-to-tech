@@ -1,4 +1,14 @@
-<div class="titan" id="titan-board" data-titan>
+---
+import { START } from './titan-chess';
+
+interface Props {
+  startPosition?: string;
+}
+
+const { startPosition = START } = Astro.props;
+---
+
+<div class="titan" id="titan-board" data-titan data-start-position={startPosition}>
   <p><strong>Meet Robot Titan!</strong> 🤖 You play White. Tap a piece to see where it can go, and capture all of Titan’s pieces.</p>
   <div class="titan-layout">
     <div>
@@ -31,17 +41,19 @@
   import markersUrl from 'cm-chessboard/assets/extensions/markers/markers.svg?url';
   import 'cm-chessboard/assets/chessboard.css';
   import 'cm-chessboard/assets/extensions/markers/markers.css';
-  import { START, userMoves, titanMove, play, titanPiecesLeft, hasUserMove } from './titan-chess';
+  import { userMoves, titanMove, play, titanPiecesLeft, hasUserMove } from './titan-chess';
 
   document.querySelectorAll<HTMLElement>('[data-titan]').forEach((root) => {
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     const diary = root.querySelector<HTMLOListElement>('[data-moves]')!;
+    const startPosition = root.dataset.startPosition;
+    if (!startPosition) throw new Error('ChessPlayground requires a start position.');
     const game = new Chess();
     let round = 0;
     let busy = false;
 
     const board = new Chessboard(root.querySelector<HTMLElement>('[data-board]')!, {
-      position: START,
+      position: startPosition,
       assetsUrl: '',
       style: { pieces: { file: piecesUrl } },
       extensions: [{ class: Markers, props: { sprite: markersUrl } }],
@@ -50,7 +62,7 @@
     const reset = () => {
       round += 1;
       busy = false;
-      game.load(START, { skipValidation: true });
+      game.load(startPosition, { skipValidation: true });
       board.removeMarkers();
       board.setPosition(game.fen(), true);
       diary.replaceChildren();
