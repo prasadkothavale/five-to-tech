@@ -72,7 +72,9 @@ const topicArtwork = new Set([
               {(['age-5', 'general', 'technical'] as const).map((theme) => (
                 <img
                   class:list={['topic-art', `topic-art--${theme}`]}
-                  src={`${baseUrl}images/topics/${topicArtwork.has(topic.id) ? topic.id : 'topic-placeholder'}-${theme}.svg`}
+                  src={topicArtwork.has(topic.id)
+                    ? `${baseUrl}images/topics/${topic.id}/${theme}.svg`
+                    : `${baseUrl}images/topics/topic-placeholder-${theme}.svg`}
                   alt=""
                   loading="lazy"
                 />
