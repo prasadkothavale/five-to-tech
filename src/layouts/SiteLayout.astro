@@ -91,7 +91,10 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <div class="site-footer-inner mx-auto px-5 text-sm">
         <p class="site-footer-tagline"><span class="ink">five-to-tech: technical ideas, explained at your depth.</span></p>
         <p class="site-footer-copyright">
-          <span class="ink">© {new Date().getFullYear()} five-to-tech · Code: MIT · Content: CC BY 4.0</span>
+          <span class="ink">
+            © {new Date().getFullYear()} five-to-tech · Code: MIT · Content:{' '}
+            <a class="site-link ink" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          </span>
         </p>
         <p class="site-footer-links">
           <a class="site-link ink" href="https://github.com/prasadkothavale/five-to-tech">GitHub</a>
