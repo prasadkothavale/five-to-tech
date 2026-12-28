@@ -1,0 +1,113 @@
+<div class="titan" id="titan-board" data-titan>
+  <p><strong>Meet Robot Titan!</strong> 🤖 You play White. Tap a piece to see where it can go, and capture all of Titan’s pieces.</p>
+  <div class="titan-layout">
+    <div>
+      <div data-board></div>
+      <p class="titan-status" data-status aria-live="polite">Loading the board…</p>
+      <button class="widget-action rounded-lg px-4 py-2 font-semibold" type="button" data-reset>Reset board</button>
+    </div>
+    <div>
+      <p><strong>Move diary</strong></p>
+      <ol class="titan-moves" data-moves></ol>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .titan { scroll-margin-top: calc(var(--header-h, 6rem) + 1rem); }
+  .titan-layout { display: grid; gap: 1rem; margin-top: 1rem; }
+  .titan-status { margin-block: 0.75rem; font-weight: 600; }
+  .article-content .titan-moves { max-height: 22rem; overflow-y: auto; margin: 0.5rem 0 0; padding-left: 2.5rem; list-style: decimal; font-family: ui-monospace, monospace; }
+  @media (min-width: 640px) {
+    .titan-layout { grid-template-columns: minmax(0, 1fr) 9rem; }
+  }
+</style>
+
+<script>
+  import { Chess, type Square } from 'chess.js';
+  import { Chessboard, INPUT_EVENT_TYPE, COLOR } from 'cm-chessboard/src/Chessboard.js';
+  import { Markers, MARKER_TYPE } from 'cm-chessboard/src/extensions/markers/Markers.js';
+  import piecesUrl from 'cm-chessboard/assets/pieces/standard.svg?url';
+  import markersUrl from 'cm-chessboard/assets/extensions/markers/markers.svg?url';
+  import 'cm-chessboard/assets/chessboard.css';
+  import 'cm-chessboard/assets/extensions/markers/markers.css';
+  import { START, userMoves, titanMove, play, titanPiecesLeft, hasUserMove } from './titan-chess';
+
+  document.querySelectorAll<HTMLElement>('[data-titan]').forEach((root) => {
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const diary = root.querySelector<HTMLOListElement>('[data-moves]')!;
+    const game = new Chess();
+    let round = 0;
+    let busy = false;
+
+    const board = new Chessboard(root.querySelector<HTMLElement>('[data-board]')!, {
+      position: START,
+      assetsUrl: '',
+      style: { pieces: { file: piecesUrl } },
+      extensions: [{ class: Markers, props: { sprite: markersUrl } }],
+    });
+
+    const reset = () => {
+      round += 1;
+      busy = false;
+      game.load(START, { skipValidation: true });
+      board.removeMarkers();
+      board.setPosition(game.fen(), true);
+      diary.replaceChildren();
+      status.textContent = 'Your turn!';
+    };
+
+    board.enableMoveInput((event: any) => {
+      if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
+        if (busy) return false;
+        const moves = userMoves(game, event.squareFrom as Square);
+        board.removeMarkers();
+        moves.forEach((move) =>
+          board.addMarker(move.captured ? MARKER_TYPE.bevel : MARKER_TYPE.dot, move.to),
+        );
+        return moves.length > 0;
+      }
+
+      if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {
+        const move = userMoves(game, event.squareFrom as Square).find((m) => m.to === event.squareTo);
+        board.removeMarkers();
+        if (!move) return false;
+
+        busy = true;
+        const thisRound = round;
+        play(game, move);
+        const entry = document.createElement('li');
+        entry.textContent = move.san;
+        diary.append(entry);
+        status.textContent = 'Titan is thinking…';
+
+        setTimeout(() => {
+          if (thisRound !== round) return;
+          // Redraw for promotions, then let Titan answer.
+          board.setPosition(game.fen());
+          const left = titanPiecesLeft(game);
+          const reply = left ? titanMove(game) : undefined;
+          if (reply) {
+            play(game, reply);
+            board.setPosition(game.fen(), true);
+            entry.textContent += ` ${reply.san}`;
+          }
+          diary.scrollTop = diary.scrollHeight;
+          status.textContent = !left
+            ? '🎉 You captured all of Titan’s pieces!'
+            : hasUserMove(game)
+              ? `Your turn! Titan has ${left} pieces left.`
+              : 'No moves left. Press Reset board to try again!';
+          busy = false;
+        }, 600);
+        return true;
+      }
+
+      if (event.type === INPUT_EVENT_TYPE.moveInputCanceled) board.removeMarkers();
+      return true;
+    }, COLOR.white);
+
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    reset();
+  });
+</script>

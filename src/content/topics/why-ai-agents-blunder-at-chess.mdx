@@ -10,6 +10,8 @@ widgets:
   - chess-move-check
 ---
 
+import ChessPlayground from '../../widgets/ChessPlayground.astro';
+
 <section data-depth="age-5">
 
 #  Why AI Can Solve Complex Problems Yet Still Blunders at Chess
@@ -94,6 +96,7 @@ Meet the team on the board:
 
 ### Move Your Pieces to Capture Opponent's Pieces
 
+<ChessPlayground />
 
 ### Writing in Chess Secret Code (Chess Notation)
 
@@ -110,6 +113,12 @@ When players play a game, they write down their moves in a secret code diary so 
 * **Pawns** just write the square they march to (e.g., marching forward to **e4** is written simply as e4).
 * **Knights** use the letter **N** (e.g., jumping to square f3 is Nf3).
 * **Queens** use the letter **Q** (e.g., moving to h5 is Qh5).
+
+### Try It: Read Your Own Diary
+
+Play again and watch the **Move diary**. Each line shows your move, then Titan’s. An **x** means a piece was captured.
+
+<p><a href="#titan-board">↑ Back to the board</a></p>
 
 ## 5. What is an LLM (Like ChatGPT, Gemini or Claude)?
 
